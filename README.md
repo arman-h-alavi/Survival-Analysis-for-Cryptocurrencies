@@ -48,7 +48,7 @@ The time origin of each coin is its first available daily observation. For 51 co
 
 A coin **fails** when its series ends inside an unbroken run of at least W calendar days with daily volume below a threshold. A coin that dips below the threshold and later recovers is not a failure. The **event time** is the first day of that final run plus (W - 1) days, measured from the origin. Every coin that does not fail is **censored** at the last day of its own series.
 
-The grid crosses three thresholds ($500, $1,000, $1,500) with two windows (90 and 180 days). The headline case is **$1,000 / 90 days**. It keeps continuity with the earlier version of the study, sits at the centre of the grid, and has an estimable median with a full confidence interval. Absolute inactivity windows in the literature run from 28 days (Będowska-Sójka et al., 2026) to one year (Konuk & Güvenir, 2025), and volume-based failure rules are common in the cryptocurrency failure literature (Gandal et al., 2021; Ma et al., 2022).
+The grid crosses three thresholds ($500, $1,000, $1,500) with two windows (90 and 180 days). The headline case is **$1,000 / 90 days**. It keeps continuity with the earlier version of the study, sits at the centre of the grid, and has an estimable median with a full confidence interval. Absolute inactivity windows in the literature run from several weeks (Będowska-Sójka et al., 2026) to a year or more (Konuk & Güvenir, 2025), and volume-based failure rules are common in the cryptocurrency failure literature (Gandal et al., 2021; Ma et al., 2022).
 
 **Missing days.** The CoinGecko export has no row for some calendar days. Two rules are applied.
 
@@ -125,7 +125,7 @@ The headline estimate barely moves under these choices. The check on the censori
 
 ### Conditional failure probability by interval
 
-The probability of failing within an interval, given survival to its start, for the headline definition. Interval widths differ, so the last value covers four years and is not comparable to the others one-for-one.
+The probability of failing within an interval, given survival to its start, for the headline definition. The first three intervals are one year wide and the last spans two years (years 3 to 5), so the last value is not comparable to the others one-for-one. Spread evenly over two years it equals roughly 11 percent per year.
 
 | Interval (days) | At risk at start | Conditional failure probability |
 |---|---|---|
@@ -134,7 +134,7 @@ The probability of failing within an interval, given survival to its start, for 
 | 730 to 1,095 | 695 | 0.071 |
 | 1,095 to 1,825 | 502 | 0.215 |
 
-The same table for all six definitions is in `km_lifetable.csv`. Conditional failure is highest in the first year, which fits the "liability of newness" pattern described for cryptocurrencies by Lansky (2020).
+The same table for all six definitions is in `km_lifetable.csv`. Yearly failure probability stays near 10 to 12 percent with a dip in year three. The pattern is flat rather than the steep early decline that a "liability of newness" account would predict (Lansky, 2020). For 90-day and 180-day windows alike, the first year is also mechanically short of failure time: a coin cannot fail before day 89 (or day 179 for a 180-day window).
 
 ### Cohorts of first observation (descriptive)
 
@@ -166,7 +166,7 @@ Cohorts differ in follow-up length and in how early a 90-day low-volume run can 
 | `km_grid_per_coin_runs.csv` | Per coin: first and last day, missing days, final low-volume run lengths |
 | `km_primary_survival_data.csv` | Coin-level survival time and event indicator, headline case |
 | `skipped_coins.log` | Crawler log of skipped coins |
-| `km_grid_curves.png`, `km_cohort_curves.png`, `km_primary_histogram.png`, `km_headline_curve.png` | Figures |
+| `km_headline_curve.png`, `km_grid_curves.png`, `km_cohort_curves.png`, `km_primary_histogram.png` | Figures |
 
 ## Reproducing the analysis
 
@@ -180,7 +180,8 @@ A new crawl will not reproduce this sample, because the draw was not logged. To 
 
 ## Limitations
 
-- **Sampling frame.** The sample comes from the coins CoinGecko listed at crawl time. Whether coins that had already been delisted appeared in that list has not been verified, so failure is probably understated for the population of all issued coins. Delisting and later revival are a known difficulty in this literature (Gandal et al., 2021).
+- **Sampling frame.** The sample comes from the coins CoinGecko listed as active at crawl time. CoinGecko's documentation states that its coin list returns active coins by default and that coins no longer listed are retrievable only with a paid plan (CoinGecko, 2024). Delisted coins are therefore outside this sample, and failure is probably understated for the population of all issued coins. Delisting and later revival are a known difficulty in this literature (Gandal et al., 2021).
+- **Meaning of failure.** Every coin in the sample was still listed when the crawler ran. A failed coin here is one that is economically inactive by the volume rule while still listed.
 - **Inference of death.** Failure is inferred from low reported volume. Delisting, abandonment or exit are not observed directly.
 - **Definition dependence.** Failure counts and medians change materially with the threshold, the window and the gap rule. No single definition is correct.
 - **Young sample.** About 60% of the coins were first observed in 2024 or 2025, so long-horizon estimates rest on a small and older subset.
@@ -188,11 +189,13 @@ A new crawl will not reproduce this sample, because the draw was not logged. To 
 
 ## Data availability
 
-The raw CoinGecko files (about 150 MB) are not redistributed here, because the terms of the data provider govern redistribution. Coin-level derived data sufficient to rebuild every estimate in the grid are included (`km_grid_per_coin_runs.csv`, `km_primary_survival_data.csv`).
+The raw CoinGecko files (about 150 MB) are not redistributed here, because redistribution rights under the data provider's terms have not been checked. Coin-level derived data sufficient to rebuild every estimate in the grid are included (`km_grid_per_coin_runs.csv`, `km_primary_survival_data.csv`).
 
 ## References
 
 Będowska-Sójka, B., Wójcik, P., & Pele, D. T. (2026). Early warning systems for cryptocurrency markets: Predicting 'zombie' assets using machine learning. *The North American Journal of Economics and Finance, 81*, 102543. https://doi.org/10.1016/j.najef.2025.102543
+
+CoinGecko. (2024, April 30). *Added support for inactive coins in /coins/list and historical data endpoints* [API changelog]. https://docs.coingecko.com/changelog/30042024
 
 Gandal, N., Hamrick, J. T., Moore, T., & Vasek, M. (2021). The rise and fall of cryptocurrency coins and tokens. *Decisions in Economics and Finance, 44*(2), 981-1014. https://doi.org/10.1007/s10203-021-00329-8
 
